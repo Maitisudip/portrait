@@ -84,8 +84,7 @@ function sendEmailNotification({ subject, event, onceKey, extra = {} }) {
 function sendVisitEmailNotification() {
   sendEmailNotification({
     subject: NOTIFY_CONFIG.subject,
-    event: "Someone opened your Starlight Portrait webpage",
-    onceKey: "starlight_visit_sent"
+    event: "Someone opened your Starlight Portrait webpage"
   });
 }
 
@@ -94,7 +93,6 @@ function sendHeartTapEmailNotification() {
   sendEmailNotification({
     subject: NOTIFY_CONFIG.heartSubject,
     event: "Someone tapped the heart ❤ and opened your Starlight Portrait with music",
-    onceKey: "starlight_heart_sent",
     extra: { tapped_after: `${secs} seconds on the intro screen` }
   });
 }
