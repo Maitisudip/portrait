@@ -9,10 +9,14 @@ const NOTIFY_CONFIG = {
   email: "maitisudipkumar97@gmail.com",
   // Optional: paste a free Web3Forms access key (https://web3forms.com) for instant zero-confirmation delivery:
   web3FormsKey: "",
-  subject: "✨ Someone just checked out your Starlight Portrait!"
+  subject: "✨ Someone just checked out your Starlight Portrait!",
+  heartSubject: "❤️ Someone tapped the heart on your Starlight Portrait!"
 };
 
-function sendVisitEmailNotification() {
+const PAGE_OPENED_AT = Date.now();
+
+// Generic email alert sender. `onceKey` prevents duplicate emails in the same tab session.
+function sendEmailNotification({ subject, event, onceKey, extra = {} }) {
   const targetEmail = (NOTIFY_CONFIG.email || "").trim();
   const hasEmail = targetEmail && targetEmail !== "YOUR_EMAIL_HERE" && targetEmail.includes("@");
   const hasWeb3Key = Boolean((NOTIFY_CONFIG.web3FormsKey || "").trim());
@@ -20,7 +24,7 @@ function sendVisitEmailNotification() {
   if (!hasEmail && !hasWeb3Key) return;
 
   try {
-    if (window.sessionStorage && sessionStorage.getItem("starlight_visit_sent") === "1") {
+    if (onceKey && window.sessionStorage && sessionStorage.getItem(onceKey) === "1") {
       return; // Avoid duplicate emails on same-tab refresh
     }
   } catch (_) {}
@@ -32,11 +36,12 @@ function sendVisitEmailNotification() {
     : "Unknown";
 
   const payload = {
-    _subject: NOTIFY_CONFIG.subject,
+    _subject: subject,
     _captcha: "false",
     _template: "table",
-    event: "Someone opened your Starlight Portrait webpage",
-    visited_at: new Date().toLocaleString(),
+    event,
+    ...extra,
+    time: new Date().toLocaleString(),
     device_type: isMobile ? "Mobile / Tablet" : "Desktop / Laptop",
     screen_size: `${window.innerWidth}x${window.innerHeight} (@${window.devicePixelRatio || 1}x)`,
     timezone: tz,
@@ -52,7 +57,7 @@ function sendVisitEmailNotification() {
 
   if (hasWeb3Key) {
     payload.access_key = NOTIFY_CONFIG.web3FormsKey.trim();
-    payload.subject = NOTIFY_CONFIG.subject;
+    payload.subject = subject;
   }
 
   if (typeof fetch === "function") {
@@ -66,14 +71,32 @@ function sendVisitEmailNotification() {
       keepalive: true
     })
       .then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && onceKey) {
           try {
-            if (window.sessionStorage) sessionStorage.setItem("starlight_visit_sent", "1");
+            if (window.sessionStorage) sessionStorage.setItem(onceKey, "1");
           } catch (_) {}
         }
       })
       .catch(() => {});
   }
+}
+
+function sendVisitEmailNotification() {
+  sendEmailNotification({
+    subject: NOTIFY_CONFIG.subject,
+    event: "Someone opened your Starlight Portrait webpage",
+    onceKey: "starlight_visit_sent"
+  });
+}
+
+function sendHeartTapEmailNotification() {
+  const secs = Math.round((Date.now() - PAGE_OPENED_AT) / 1000);
+  sendEmailNotification({
+    subject: NOTIFY_CONFIG.heartSubject,
+    event: "Someone tapped the heart ❤ and opened your Starlight Portrait with music",
+    onceKey: "starlight_heart_sent",
+    extra: { tapped_after: `${secs} seconds on the intro screen` }
+  });
 }
 
 sendVisitEmailNotification();
@@ -448,6 +471,7 @@ function dismissIntro() {
   if (!introPending || !startOverlay) return;
   introPending = false;
   unlockAudioOnGesture();
+  sendHeartTapEmailNotification();
   startOverlay.classList.add("leaving");
   setTimeout(() => { startOverlay.hidden = true; }, 1150);
   // Replay the portrait build so it starts in sync with the music

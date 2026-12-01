@@ -157,12 +157,11 @@ html, body {
   opacity: 0;
   animation: introRise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
-.intro-eyebrow { animation-delay: 0.2s !important; }
-.intro-title   { animation-delay: 0.6s !important; }
-.intro-line    { animation-delay: 1.2s !important; }
-.heart-btn     { animation-delay: 1.8s !important; }
-.intro-tap     { animation-delay: 2.1s !important; }
-.intro-sound   { animation-delay: 2.4s !important; }
+.intro-title   { animation-delay: 0.3s !important; }
+.intro-line    { animation-delay: 0.9s !important; }
+.heart-btn     { animation-delay: 1.5s !important; }
+.intro-tap     { animation-delay: 1.8s !important; }
+.intro-sound   { animation-delay: 2.1s !important; }
 
 @keyframes introRise {
   from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
