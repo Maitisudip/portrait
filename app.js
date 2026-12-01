@@ -423,12 +423,33 @@ if (musicHint) {
 const startOverlay = document.getElementById("startOverlay");
 let introPending = false;
 
+function populateIntroSky() {
+  const sky = startOverlay && startOverlay.querySelector(".intro-sky");
+  if (!sky || sky.childElementCount) return;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement("span");
+    const size = 1 + Math.random() * 2.2;
+    s.className = "intro-star";
+    s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${size}px;height:${size}px;--d:${(2.2 + Math.random() * 3).toFixed(2)}s;--delay:${(-Math.random() * 4).toFixed(2)}s`;
+    frag.appendChild(s);
+  }
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement("span");
+    h.className = "intro-heart";
+    h.textContent = "♥";
+    h.style.cssText = `left:${(5 + Math.random() * 90).toFixed(1)}%;font-size:${(10 + Math.random() * 12).toFixed(0)}px;--d:${(10 + Math.random() * 8).toFixed(1)}s;--delay:${(-Math.random() * 16).toFixed(1)}s;--sway:${((Math.random() - 0.5) * 70).toFixed(0)}px`;
+    frag.appendChild(h);
+  }
+  sky.appendChild(frag);
+}
+
 function dismissIntro() {
   if (!introPending || !startOverlay) return;
   introPending = false;
   unlockAudioOnGesture();
   startOverlay.classList.add("leaving");
-  setTimeout(() => { startOverlay.hidden = true; }, 950);
+  setTimeout(() => { startOverlay.hidden = true; }, 1150);
   // Replay the portrait build so it starts in sync with the music
   if (typeof triggerRebuild === "function") triggerRebuild();
 }
@@ -437,6 +458,7 @@ if (startOverlay) {
   setTimeout(() => {
     if (audioCtx && audioCtx.state === "running") return; // autoplay allowed — no intro needed
     introPending = true;
+    populateIntroSky();
     startOverlay.hidden = false;
     ["pointerup", "click", "touchend", "keydown"].forEach((type) => {
       startOverlay.addEventListener(type, dismissIntro);

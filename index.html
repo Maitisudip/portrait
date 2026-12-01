@@ -4,18 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Starlight Dot Portrait</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <canvas id="bgStage"></canvas>
   <canvas id="dotStage"></canvas>
+
   <div id="startOverlay" class="start-overlay" hidden>
-    <div class="start-inner">
-      <div class="start-icon">✦</div>
-      <div class="start-text">Tap to open</div>
-      <div class="start-sub">♪ with music</div>
+    <div class="intro-sky" aria-hidden="true"></div>
+
+    <div class="intro-content">
+      <p class="intro-eyebrow">✦ &nbsp;for someone special&nbsp; ✦</p>
+      <h1 class="intro-title">A little starlight,<br />made just for you</h1>
+      <p class="intro-line">Every star here was placed with love…<br />let the music hold this moment.</p>
+
+      <button class="heart-btn" type="button" aria-label="Tap to open with music">
+        <span class="heart-ring"></span>
+        <span class="heart-ring delay"></span>
+        <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </button>
+
+      <p class="intro-tap">Tap the heart</p>
+      <p class="intro-sound">♪ &nbsp;turn your sound on</p>
     </div>
   </div>
+
   <button id="musicHint" class="music-hint" aria-label="Toggle music" title="Tap anywhere for music">♪</button>
 
   <script src="./portrait-data.js"></script>
