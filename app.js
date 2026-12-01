@@ -370,19 +370,36 @@ function startRomanticMusic() {
   setInterval(scheduleAhead, 450);
 }
 
+// iOS Safari 17+: route Web Audio as "playback" so the ring/silent switch doesn't mute the music
+try {
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+} catch (_) {}
+
 startRomanticMusic();
 
 function unlockAudioOnGesture() {
   startRomanticMusic();
-  if (audioCtx && audioCtx.state === "suspended") {
+  // "interrupted" happens on iOS after calls / app switching
+  if (audioCtx && audioCtx.state !== "running" && audioCtx.state !== "closed") {
     audioCtx.resume().then(() => {
       if (audioCtx.state === "running" && musicHint) musicHint.classList.add("playing");
     }).catch(() => {});
   }
 }
 
-window.addEventListener("pointerdown", unlockAudioOnGesture);
-window.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
+// NOTE: on touch devices only pointerup / touchend / click count as a user activation
+// that may unlock audio — pointerdown / touchstart are ignored by mobile browsers.
+["pointerdown", "pointerup", "touchend", "click"].forEach((type) => {
+  window.addEventListener(type, unlockAudioOnGesture, { passive: true, capture: true });
+});
+
+// Resume after returning to the tab (works if the page already had a user gesture)
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && audioCtx && audioCtx.state !== "running" && audioCtx.state !== "closed") {
+    audioCtx.resume().catch(() => {});
+  }
+});
+
 window.addEventListener("keydown", (e) => {
   unlockAudioOnGesture();
   if (e.key === "m" || e.key === "M") {
@@ -396,6 +413,41 @@ if (musicHint) {
     e.stopPropagation();
     unlockAudioOnGesture();
   });
+}
+
+// ---------------------------------------------------------------------------
+// Autoplay fallback: browsers block sound until the first tap. If the music
+// couldn't start by itself, show a full-screen "Tap to open" intro so the very
+// first tap starts the music AND the portrait assembly together.
+// ---------------------------------------------------------------------------
+const startOverlay = document.getElementById("startOverlay");
+let introPending = false;
+
+function dismissIntro() {
+  if (!introPending || !startOverlay) return;
+  introPending = false;
+  unlockAudioOnGesture();
+  startOverlay.classList.add("leaving");
+  setTimeout(() => { startOverlay.hidden = true; }, 950);
+  // Replay the portrait build so it starts in sync with the music
+  if (typeof triggerRebuild === "function") triggerRebuild();
+}
+
+if (startOverlay) {
+  setTimeout(() => {
+    if (audioCtx && audioCtx.state === "running") return; // autoplay allowed — no intro needed
+    introPending = true;
+    startOverlay.hidden = false;
+    ["pointerup", "click", "touchend", "keydown"].forEach((type) => {
+      startOverlay.addEventListener(type, dismissIntro);
+    });
+    window.addEventListener("keydown", dismissIntro);
+    if (audioCtx) {
+      audioCtx.addEventListener("statechange", () => {
+        if (audioCtx.state === "running") dismissIntro();
+      });
+    }
+  }, 300);
 }
 
 // ============================================================================

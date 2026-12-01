@@ -78,3 +78,52 @@ html, body {
     font-size: 17px;
   }
 }
+
+/* Full-screen "tap to open" intro — only shown when the browser blocks autoplay */
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 46%, #192644 0%, #0e1629 45%, #060913 100%);
+  cursor: pointer;
+  transition: opacity 0.9s ease;
+}
+
+.start-overlay[hidden] {
+  display: none;
+}
+
+.start-overlay.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-inner {
+  text-align: center;
+  color: rgba(225, 236, 255, 0.92);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  animation: gentlePulse 2.6s ease-in-out infinite;
+}
+
+.start-icon {
+  font-size: 44px;
+  color: rgba(255, 226, 196, 0.95);
+  text-shadow: 0 0 22px rgba(160, 195, 255, 0.55);
+  margin-bottom: 14px;
+}
+
+.start-text {
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.start-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: rgba(190, 212, 255, 0.6);
+}
